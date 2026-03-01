@@ -1,0 +1,524 @@
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Conexo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"
+  />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0f172a;
+    }
+    .negative-gap {
+      margin-left: -px;
+      margin-top: -8px;
+    }
+    .negative-gap > * {
+      margin-left: 6px;
+      margin-top: 8px;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+      width: 100%;
+      max-width: 480px;
+      box-sizing: border-box;
+    }
+    .card-btn {
+      background: #1e293b;
+      border-radius: 6px;
+      height: 90px;
+      width: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      transition: background 0.18s, color 0.18s, box-shadow 0.18s, border-color 0.18s;
+      user-select: none;
+      padding: 0;
+      border: none;
+      outline: none;
+      cursor: pointer;
+    }
+    .card-btn.selected {
+      background: #2196F3;
+      border: 2px solid #2196F3;
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 0 0 2px #2196F3;
+    }
+    .card-btn.error {
+      outline: 2.5px solid #b91c1c;
+      outline-offset: 1.5px;
+    }
+    .card-btn.success {
+      background: #C2410C;
+      border: 2px solid #C2410C;
+      color: #fff;
+      font-weight: 700;
+    }
+    .merge-row {
+      width: 600px;
+      max-width: 100%;
+      background: var(--merge-bg, #C2410C);
+      border-radius: 6px;
+      padding: 18px 0 10px 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0 auto;
+    }
+    @keyframes rose-pulse {
+      0% { transform: scale(1); filter: drop-shadow(0 0 0 #f43f5e); }
+      50% { transform: scale(1.18); filter: drop-shadow(0 0 16px #f43f5e88); }
+      100% { transform: scale(1); filter: drop-shadow(0 0 0 #f43f5e); }
+    }
+    .rose-emoji-pulse {
+      animation: rose-pulse 1.2s infinite;
+      cursor: pointer;
+      transition: filter 0.2s;
+    }
+    .rose-emoji-pulse:active {
+      filter: brightness(1.2) drop-shadow(0 0 12px #f43f5e);
+    }
+    .dica-dot {
+      position: absolute;
+      top: 7px;
+      left: 7px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      box-shadow: 0 1px 4px #0005;
+      border: 2.5px solid #fff;
+      z-index: 2;
+      pointer-events: none;
+      transition: background 0.2s;
+    }
+    .card-btn.dica-hint {
+      position: relative;
+      /* para garantir que o .dica-dot fique no canto */
+    }
+  </style>
+</head>
+<body class="bg-[#181F2A] text-white min-h-screen flex justify-center items-start pt-8 px-4">
+  <div class="max-w-[480px] w-full bg-[#181F2A] rounded-xl pb-4">
+    <header class="flex justify-between items-center mb-6">
+      <button aria-label="Voltar" class="text-white text-xl">
+        <i class="fas fa-arrow-left"></i>
+      </button>
+      <h1 class="font-extrabold text-3xl md:text-4xl tracking-wide text-white">CONEXO</h1>
+      <button aria-label="Ajuda" class="text-white text-xl">
+        <i class="fas fa-question-circle"></i>
+      </button>
+    </header>
+
+    <div class="flex justify-between items-center mb-6 text-sm font-semibold">
+      <div>
+        <span class="font-extrabold">11/06/2025</span>
+        <span> TENTATIVAS: </span><span class="font-extrabold">0</span>
+      </div>
+      <div class="flex items-center space-x-1 font-normal text-base dica-btn" id="dica-btn" style="cursor:pointer;">
+        <i class="fas fa-lightbulb"></i>
+        <span>Dica</span>
+      </div>
+    </div>
+
+    <div class="w-full flex flex-col items-center mb-4" id="acertos-container"></div>
+
+    <div class="cards-grid" id="cards-grid">
+      <!-- Os cards serão inseridos dinamicamente pelo JS -->
+    </div>
+    <!-- Removido: <div class="w-full flex flex-col items-center mt-8"><span class="text-white text-base font-medium">Vamos nos conectar?</span></div> -->
+  </div>
+  <div id="modal-vitoria" style="display:none;position:fixed;top:-100px;left:0;width:100vw;height:100vh;z-index:1000;backdrop-filter:blur(2px);background:rgba(15,23,42,0.82);align-items:flex-start;justify-content:center;transition:top 0.5s cubic-bezier(.4,1.6,.4,1);">
+    <div style="margin-top:64px;background:#1e293b;border-radius:18px;box-shadow:0 8px 32px #0008;padding:40px 32px 32px 32px;display:flex;flex-direction:column;align-items:center;min-width:320px;max-width:90vw;">
+      <div style="font-size:3rem;">🎉</div>
+      <div style="font-size:1.35rem;font-weight:700;text-align:center;margin:18px 0 8px 0;">Parabéns para nós, meu amor!</div>
+      <div style="font-size:1.08rem;text-align:center;max-width:340px;">Que felicidade estar mais um ano ao seu lado <span style='font-size:1.5em;'>❤️</span></div>
+      <a href="jetaimekarol.html" target="_blank" rel="noopener" style="margin-top:24px;display:flex;align-items:center;justify-content:center;text-decoration:none;">
+        <span class="rose-emoji-pulse" style="font-size:2.5rem;display:inline-block;">🌹</span>
+      </a>
+    </div>
+  </div>
+  <script>
+      // Cards de conexão para teste
+      const conexaoTeste = ["CÓRDOBA", "ALECRIM", "NEGÓCIO", "CASTANHO"];
+      let selecionados = [];
+      let tentativas = 0;
+      const tentativasSpan = document.querySelectorAll('span.font-extrabold')[1];
+
+      function resetCards() {
+        document.querySelectorAll('.card-btn').forEach(btn => {
+          btn.style.visibility = '';
+          btn.classList.remove('bg-[#2196F3]', 'border-2', 'border-[#2196F3]', 'border-[#F44336]', 'animate-shake', 'bg-[#C2410C]');
+          btn.classList.add('bg-[#232B3A]');
+        });
+      }
+      function marcarSelecionado(btn) {
+        btn.classList.remove('bg-[#232B3A]', 'bg-[#C2410C]');
+        btn.classList.add('bg-[#2196F3]', 'border-2', 'border-[#2196F3]');
+      }
+      function desmarcarSelecionado(btn) {
+        btn.classList.remove('bg-[#2196F3]', 'border-2', 'border-[#2196F3]', 'bg-[#C2410C]');
+        btn.classList.add('bg-[#232B3A]');
+      }
+      function marcarErro(btns) {
+        btns.forEach(btn => {
+          btn.classList.remove('bg-[#2196F3]', 'border-[#2196F3]', 'bg-[#C2410C]');
+          btn.classList.add('border-2', 'border-[#F44336]', 'animate-shake', 'error');
+        });
+        setTimeout(() => {
+          btns.forEach(btn => btn.classList.remove('animate-shake', 'border-2', 'border-[#F44336]', 'error'));
+          resetCards();
+        }, 600);
+      }
+      function marcarAcerto(btns, grupo) {
+        const cor = coresGrupos[grupoAtual % coresGrupos.length];
+        btns.forEach(btn => {
+          btn.classList.remove('bg-[#2196F3]', 'border-2', 'border-[#2196F3]');
+          btn.style.background = cor;
+          btn.classList.add('animate-pulse-once-strong');
+        });
+        setTimeout(() => {
+          btns.forEach(btn => {
+            btn.classList.remove('animate-pulse-once-strong');
+            btn.style.background = '';
+          });
+        }, 3200);
+      }
+      function atualizarTentativas() {
+        tentativasSpan.textContent = tentativas;
+      }
+
+      // Adiciona a linha de acertos acima dos cards (garante que só adiciona uma vez)
+      let acertosContainer = document.getElementById('acertos-container');
+      if (!acertosContainer) {
+        acertosContainer = document.createElement('div');
+        acertosContainer.id = 'acertos-container';
+        acertosContainer.className = 'w-full flex flex-col items-center mb-4';
+        // Insere o acertosContainer fora do .max-w-[480px] para permitir merge maior
+        document.body.insertBefore(acertosContainer, document.querySelector('.max-w-[480px]'));
+      }
+
+      // Paleta de cores para os grupos de acertos
+      const coresGrupos = ['#C2410C', '#047857', '#0E7490', '#6D28D9'];
+      let grupoAtual = 0;
+      let gruposCompletos = 0;
+
+      function moverParaAcertos(btns, palavras, descricao) {
+        limparDicasDoGrupoAtual();
+        // Remove os cards do grid imediatamente
+        btns.forEach(btn => {
+          btn.parentNode && btn.parentNode.removeChild(btn);
+        });
+
+        // Pega a posição do grid para alinhar os blocos
+        const grid = document.getElementById('cards-grid');
+        const gridRect = grid.getBoundingClientRect();
+        const acertosRect = acertosContainer.getBoundingClientRect();
+        const offsetY = gridRect.top - acertosRect.top;
+
+        // Cria um container temporário com as mesmas classes do grid
+        const tempRow = document.createElement('div');
+        tempRow.className = 'cards-grid mb-2';
+        tempRow.style.pointerEvents = 'none';
+        // Largura e altura dinâmica para tempRow durante a animação
+        const cardWidth = 130; // igual ao .card-btn
+        const gap = 12; // igual ao .cards-grid
+        const totalWidth = (cardWidth * 4) + (gap * 3);
+        const cardHeight = 90; // igual ao .card-btn
+        tempRow.style.width = totalWidth + 'px';
+        tempRow.style.maxWidth = totalWidth + 'px';
+        tempRow.style.height = cardHeight + 'px';
+        tempRow.style.minHeight = cardHeight + 'px';
+        tempRow.style.margin = '0 auto'; // Centraliza perfeitamente o tempRow
+        tempRow.style.display = 'grid';
+        tempRow.style.gridTemplateColumns = 'repeat(4, 1fr)';
+        tempRow.style.gap = gap + 'px';
+        palavras.forEach((palavra, i) => {
+          const bloco = document.createElement('button');
+          bloco.textContent = palavra;
+          bloco.className = 'card-btn';
+          bloco.style.background = coresGrupos[grupoAtual % coresGrupos.length];
+          bloco.style.transition = 'transform 0.5s cubic-bezier(0.4,0,0.2,1), opacity 0.5s';
+          bloco.style.transform = `translateY(${offsetY}px)`;
+          bloco.style.opacity = '0.7';
+          bloco.disabled = true;
+          tempRow.appendChild(bloco);
+        });
+        acertosContainer.appendChild(tempRow);
+        // Força reflow para garantir transição
+        void tempRow.offsetWidth;
+        // Anima para posição final
+        tempRow.querySelectorAll('.card-btn').forEach(bloco => {
+          bloco.style.transform = 'translateY(0)';
+          bloco.style.opacity = '1';
+        });
+        // Após a animação de subida, faz o fade out antes do merge
+        setTimeout(() => {
+          tempRow.querySelectorAll('.card-btn').forEach(bloco => {
+            bloco.classList.add('fadeout-merge');
+          });
+        }, 600);
+        setTimeout(() => {
+          // Retângulo do merge ocupa exatamente a largura e altura dos cards + gaps
+          const cor = coresGrupos[grupoAtual % coresGrupos.length];
+          tempRow.className = '';
+          tempRow.style.display = 'flex';
+          tempRow.style.justifyContent = 'center';
+          tempRow.style.alignItems = 'center';
+          tempRow.style.width = totalWidth + 'px';
+          tempRow.style.maxWidth = totalWidth + 'px';
+          tempRow.style.height = cardHeight + 'px';
+          tempRow.style.minHeight = cardHeight + 'px';
+          tempRow.style.margin = '0 auto 12px auto';
+          tempRow.innerHTML = `<div class="merge-row" style="--merge-bg:${cor};height:${cardHeight}px;width:${totalWidth}px;max-width:${totalWidth}px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+    <span style='font-weight:700;font-size:1.08rem;color:#fff;margin-bottom:2px;text-align:center;'>${descricao}</span>
+    <span style='color:#fff;font-size:1rem;letter-spacing:0.02em;text-align:center;'>${palavras.join(', ')}</span>
+  </div>`;
+          grupoAtual++;
+          gruposCompletos++;
+          // Checa vitória
+          if (gruposCompletos === grupos.length) {
+            setTimeout(mostrarModalVitoria, 400);
+          }
+        }, 900);
+      }
+
+      // Grupos de quartetos definidos
+      const grupos = [
+        {
+          palavras: ["BARBIE", "THE OFFICE", "FRIENDS", "YOUTUBE"],
+          descricao: "Coisas que assistimos"
+        },
+        {
+          palavras: ["COMER", "ASSISTIR", "DORMIR", "DESENHAR"],
+          descricao: "Gostamos de ___ juntos"
+        },
+        {
+          palavras: ["SUSHI", "LASANHA", "CAMARÃO", "CHURRASCO"],
+          descricao: "Comidas que amamos"
+        },
+        {
+          palavras: ["LIMÃO", "CAFÉ", "GUARDANAPO", "ÁGUA"],
+          descricao: "Indispensáveis pros nossos dias"
+        }
+      ];
+
+      // Gera lista única de palavras dos grupos
+      const todasPalavras = grupos.flatMap(g => g.palavras);
+      // Função de embaralhamento Fisher-Yates
+      function shuffle(array) {
+        let m = array.length, t, i;
+        while (m) {
+          i = Math.floor(Math.random() * m--);
+          t = array[m];
+          array[m] = array[i];
+          array[i] = t;
+        }
+        return array;
+      }
+      // Embaralha as palavras ao carregar a página
+      const palavrasEmbaralhadas = shuffle([...todasPalavras]);
+      // Renderiza os cards no grid
+      function renderizarCards() {
+        const grid = document.getElementById('cards-grid');
+        grid.innerHTML = '';
+        palavrasEmbaralhadas.forEach(palavra => {
+          const btn = document.createElement('button');
+          btn.className = 'card-btn';
+          btn.setAttribute('data-value', palavra);
+          btn.textContent = palavra;
+          grid.appendChild(btn);
+        });
+      }
+      renderizarCards();
+      // Exemplo de lógica de conexão
+      const descricaoConexao = 'Exemplo de conexão'; // Troque para a descrição real
+      // Corrige: adiciona o event listener após o DOM estar pronto
+      window.addEventListener('DOMContentLoaded', function() {
+        // Adiciona listeners aos cards renderizados
+        document.querySelectorAll('.card-btn').forEach(btn => {
+          btn.addEventListener('click', function handler() {
+            if (btn.disabled) return;
+            if (selecionados.includes(btn)) {
+              if (selecionados.length === 4) return;
+              selecionados = selecionados.filter(b => b !== btn);
+              desmarcarSelecionado(btn);
+              return;
+            }
+            if (selecionados.length < 4) {
+              selecionados.push(btn);
+              marcarSelecionado(btn);
+            }
+            if (selecionados.length === 4) {
+              const grupo = checarAcerto();
+              tentativas++;
+              atualizarTentativas();
+              if (grupo) {
+                marcarAcerto(selecionados, grupo);
+                setTimeout(() => {
+                  moverParaAcertos(selecionados, grupo.palavras, grupo.descricao);
+                  resetCards();
+                  selecionados = [];
+                }, 700);
+              } else {
+                marcarErro(selecionados);
+                selecionados = [];
+              }
+            }
+          });
+        });
+      });
+      // Checa se os 4 selecionados formam um grupo correto
+      function checarAcerto() {
+        if (selecionados.length !== 4) return null;
+        const palavrasSelecionadas = selecionados.map(btn => btn.textContent).sort();
+        for (const grupo of grupos) {
+          const palavrasGrupo = [...grupo.palavras].sort();
+          if (JSON.stringify(palavrasSelecionadas) === JSON.stringify(palavrasGrupo)) {
+            return grupo;
+          }
+        }
+        return null;
+      }
+      // DICA
+      let dicasAtuais = [];
+      function getCardsDoGrupoAtual() {
+        // Pega todos os cards ainda no grid do grupo da fila atual
+        const grupo = grupos[grupoAtual];
+        if (!grupo) return [];
+        const palavrasRestantes = grupo.palavras.filter(palavra => {
+          // Só pega cards ainda no grid
+          return Array.from(document.querySelectorAll('.card-btn')).some(btn => btn.textContent === palavra);
+        });
+        return palavrasRestantes;
+      }
+      function mostrarDica() {
+        if (dicasAtuais.length >= 3) return;
+        const cor = coresGrupos[grupoAtual % coresGrupos.length];
+        const cardsRestantes = getCardsDoGrupoAtual();
+        if (cardsRestantes.length === 0) return;
+        // Decide quantos cards mostrar nesta dica
+        let qtd = 1;
+        if (dicasAtuais.length === 0) qtd = 2;
+        // Não pode mostrar mais do que o que resta
+        qtd = Math.min(qtd, 3 - dicasAtuais.length, cardsRestantes.length);
+        // Seleciona aleatoriamente os cards para dica
+        const candidatos = cardsRestantes.filter(p => !dicasAtuais.includes(p));
+        if (candidatos.length === 0) return;
+        // Embaralha candidatos
+        for (let i = candidatos.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [candidatos[i], candidatos[j]] = [candidatos[j], candidatos[i]];
+        }
+        const escolhidos = candidatos.slice(0, qtd);
+        dicasAtuais.push(...escolhidos);
+        // Marca visualmente os cards
+        escolhidos.forEach(palavra => {
+          const btn = Array.from(document.querySelectorAll('.card-btn')).find(b => b.textContent === palavra);
+          if (btn && !btn.querySelector('.dica-dot')) {
+            btn.classList.add('dica-hint');
+            const dot = document.createElement('span');
+            dot.className = 'dica-dot';
+            dot.style.background = cor;
+            btn.appendChild(dot);
+          }
+        });
+        tentativas++;
+        atualizarTentativas();
+      }
+      // Remove dicas ao acertar o grupo
+      function limparDicasDoGrupoAtual() {
+        dicasAtuais.forEach(palavra => {
+          const btn = Array.from(document.querySelectorAll('.card-btn')).find(b => b.textContent === palavra);
+          if (btn) {
+            btn.classList.remove('dica-hint');
+            const dot = btn.querySelector('.dica-dot');
+            if (dot) btn.removeChild(dot);
+          }
+        });
+        dicasAtuais = [];
+      }
+      // Adiciona listener ao botão de dica
+      document.getElementById('dica-btn').addEventListener('click', mostrarDica);
+
+      // Animação shake e pulse-once
+      const style = document.createElement('style');
+      style.innerHTML = `
+        @keyframes shake {
+          0% { transform: translateX(0); }
+          20% { transform: translateX(-8px); }
+          40% { transform: translateX(8px); }
+          60% { transform: translateX(-8px); }
+          80% { transform: translateX(8px); }
+          100% { transform: translateX(0); }
+        }
+        .animate-shake {
+          animation: shake 0.6s;
+        }
+        @keyframes pulse-once-strong {
+          0% { transform: scale(1); }
+          30% { transform: scale(1.12); }
+          60% { transform: scale(0.98); }
+          100% { transform: scale(1); }
+        }
+        .animate-pulse-once-strong {
+          animation: pulse-once-strong 0.7s;
+        }
+        @keyframes pulse-once {
+          0% { transform: scale(1); }
+          50% { transform: scale(1.08); }
+          100% { transform: scale(1); }
+        }
+        .animate-pulse-once {
+          animation: pulse-once 0.4s;
+        }
+        @keyframes fadeout-merge {
+          0% { opacity: 1; }
+          100% { opacity: 0; transform: scale(0.95); }
+        }
+        .fadeout-merge {
+          animation: fadeout-merge 0.4s forwards;
+        }
+        @keyframes fadein-merge {
+          0% { opacity: 0; }
+          100% { opacity: 1; }
+        }
+        .fadein-merge {
+          animation: fadein-merge 0.3s;
+        }
+      `;
+      document.head.appendChild(style);
+
+      function mostrarModalVitoria() {
+        const modal = document.getElementById('modal-vitoria');
+        if (!modal || modal.style.display === 'flex') return;
+        modal.style.display = 'flex';
+        setTimeout(() => { modal.style.top = '0'; }, 10);
+        function fechar() {
+          modal.style.top = '-100px';
+          setTimeout(() => { modal.style.display = 'none'; }, 500);
+          window.removeEventListener('keydown', escListener);
+          modal.removeEventListener('click', fechar);
+        }
+        function escListener(e) { if (e.key === 'Escape') fechar(); }
+        window.addEventListener('keydown', escListener);
+        modal.addEventListener('click', fechar);
+      }
+    </script>
+</body>
+</html>

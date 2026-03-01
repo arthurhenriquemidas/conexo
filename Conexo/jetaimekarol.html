@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bryan Adams - Heaven</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ephesis&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: #0f172a;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      font-family: 'Inter', Arial, sans-serif;
+      color: #fff;
+    }
+    .imagens {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 32px;
+      margin-bottom: 120px; /* espaço para o player fixo */
+    }
+    .imagens img {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0;
+      box-shadow: 0 2px 12px #0005;
+    }
+    .img-top {
+      border-radius: 18px 18px 0 0;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    .img-bottom {
+      border-radius: 0 0 18px 18px;
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+    }
+    .player-fab {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: #181818;
+      border-radius: 50%;
+      box-shadow: 0 2px 16px #000a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      z-index: 200;
+      cursor: pointer;
+      border: 2px solid #232b3a;
+      transition: box-shadow 0.18s, background 0.18s;
+    }
+    .player-fab svg {
+      width: 28px;
+      height: 28px;
+    }
+    .player-fab:active {
+      box-shadow: 0 2px 24px #1db95499;
+      background: #232b3a;
+    }
+    .assinatura-arthur {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 210;
+      font-family: 'Ephesis', cursive, 'Inter', Arial, sans-serif;
+      font-size: 2.1rem;
+      color: #fff;
+      opacity: 0.92;
+      font-style: normal;
+      pointer-events: none;
+      user-select: none;
+      letter-spacing: 0.01em;
+    }
+    @media (max-width: 600px) {
+      .player-fab {
+        width: 32px;
+        height: 32px;
+        bottom: 10px;
+      }
+      .player-fab svg {
+        width: 20px;
+        height: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="imagens">
+    <img src="src/1.png" alt="Foto 1" class="img-top" loading="lazy" />
+    <img src="src/2.png" alt="Foto 2" class="img-bottom" loading="lazy" />
+  </div>
+  <div class="assinatura-arthur">Com amor, Arthur ❤️</div>
+  <audio id="musica" src="src/nos.mp3" autoplay></audio>
+  <div class="player-fab" id="playerFab" aria-label="Play/Pause">
+    <svg id="iconPlay" viewBox="0 0 48 48" width="44" height="44" fill="#1db954" style="display:block;"><circle cx="24" cy="24" r="22" fill="#232b3a"/><polygon points="19,15 37,24 19,33" fill="#1db954"/></svg>
+    <svg id="iconPause" viewBox="0 0 48 48" width="44" height="44" fill="#1db954" style="display:none;"><circle cx="24" cy="24" r="22" fill="#232b3a"/><rect x="17" y="15" width="5" height="18" rx="2.2" fill="#1db954"/><rect x="26" y="15" width="5" height="18" rx="2.2" fill="#1db954"/></svg>
+  </div>
+  <script>
+    const audio = document.getElementById('musica');
+    const fab = document.getElementById('playerFab');
+    const iconPlay = document.getElementById('iconPlay');
+    const iconPause = document.getElementById('iconPause');
+    function updateIcon() {
+      if (audio.paused) {
+        iconPlay.style.display = 'block';
+        iconPause.style.display = 'none';
+      } else {
+        iconPlay.style.display = 'none';
+        iconPause.style.display = 'block';
+      }
+    }
+    fab.addEventListener('click', function() {
+      if (audio.paused) {
+        audio.play();
+      } else {
+        audio.pause();
+      }
+      updateIcon();
+    });
+    audio.addEventListener('play', updateIcon);
+    audio.addEventListener('pause', updateIcon);
+    // Atualiza ícone ao carregar
+    updateIcon();
+  </script>
+</body>
+</html>
